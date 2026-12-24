@@ -954,8 +954,9 @@ dialog h2{font-weight:400;font-size:30px;margin-bottom:.5em}dialog h3{font-weigh
 <div class="f" style="margin-top:10px"><input type="checkbox" id="calm"><label for="calm">차분한 화면</label><small>폭죽과 회전 조명을 끄고 천천히 움직입니다. 빛이나 움직임에 예민한 분이 계실 때 켜 주세요.</small></div>
 <div class="f" style="margin-top:10px"><input type="checkbox" id="useMic"><label for="useMic">노랫소리에 반응하기 (마이크)</label><small>노래 소리가 작아지거나 TV에서 끊기면 꺼 주세요. 화면을 누르면 그대로 반응합니다.</small></div>
 <h3>부르는 사람</h3><div id="sList"></div><div class="f" style="margin-top:8px"><input id="sName" placeholder="이름" maxlength="10"><button id="sAdd">추가</button></div>
-<h3>가수 얼굴</h3><small>사진을 고르면 얼굴 크기로 자르고 배경을 지워 줍니다. 처음 한 번은 조금 걸립니다. 사진은 이 기기에만 저장되고 인터넷에 올라가지 않습니다.</small><div id="aList" style="margin-top:8px"></div>
+<h3>가수 얼굴</h3><small>사진을 고르면 얼굴 크기로 자르고 배경을 지워 줍니다. 처음 한 번은 조금 걸립니다. 사진은 이 기기에만 저장됩니다. 다른 기기에서도 쓰려면 아래 "다른 기기로 옮기기"를 쓰세요.</small><div id="aList" style="margin-top:8px"></div>
 <h3>노래 목록</h3><div class="f" id="edit"><input id="eT" placeholder="노래 제목" maxlength="20"><input id="eA" placeholder="가수" maxlength="16"><input id="eU" placeholder="유튜브 주소" style="flex:1;min-width:220px"><select id="eI" aria-label="그림"></select><button class="main" id="eOk">노래 추가</button><button id="eNo" hidden>취소</button></div><div class="f" style="margin-top:12px"><button id="chk">모든 노래 점검</button><small id="chkMsg">노래마다 잠깐씩 소리 없이 재생해 보고, 막힌 곡은 되는 영상으로 바꿔 둡니다.</small></div><div id="chkBox" hidden style="width:320px;height:180px;margin-top:8px"></div><div id="gList" style="margin-top:10px"></div>
+<h3>다른 기기로 옮기기</h3><small>가수 사진과 노래 목록을 파일 하나로 만들어 다른 휴대폰이나 컴퓨터로 옮깁니다.</small><div class="f" style="margin-top:8px"><button class="main" id="mvOut">파일로 내보내기</button><label class="up" style="background:#fff;border-radius:10px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;cursor:pointer">파일 가져오기<input type="file" id="mvIn" hidden></label></div><div class="f" style="margin-top:8px"><input type="checkbox" id="mvWho"><label for="mvWho">부르는 사람의 이름과 사진도 함께 내보내기</label></div>
 <h3>처음 상태로</h3><div class="f"><button id="reset">노래 목록을 처음 22곡으로 되돌리기</button></div></dialog>
 <script>
 {
@@ -1155,6 +1156,16 @@ async function facePhoto(im,i,btn){if(busy)return alert('앞 사진을 처리하
  if(!save()){for(const z of['img','cut','alt'])if(z in old)o[z]=old[z];else delete o[z]}lists();
  if(!cut)alert('배경을 지우지 못해 사진을 그대로 넣었습니다. 한 사람만 크게 나온 다른 사진으로 해 보세요.')}
 $('#dSet').addEventListener('change',e=>{const f=e.target;if(!f.dataset.up||!f.files[0])return;const im=new Image(),u=URL.createObjectURL(f.files[0]);im.onload=()=>{if(f.dataset.up==='artists'){URL.revokeObjectURL(u);facePhoto(im,+f.dataset.i,f.parentNode);return}const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=320;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)*(f.dataset.up==='songs'?.5:.2),s,s,0,0,320,320);URL.revokeObjectURL(u);const o=D[f.dataset.up][+f.dataset.i],old=o.img;o.img=c.toDataURL('image/jpeg',.8);if(!save()){if(old)o.img=old;else delete o.img}lists()};im.onerror=()=>alert('이 사진은 열 수 없습니다. JPG나 PNG 사진을 골라 주세요.');im.src=u});
+/* ---------- 다른 기기로 옮기기 ---------- */
+$('#mvOut').onclick=()=>{arts();const o={app:'noraebang',v:1,songs:D.songs,artists:D.artists.filter(a=>a.img)};if($('#mvWho').checked)o.singers=D.singers;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='노래방 옮기기.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+$('#mvIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{if(f.size>2e7)throw 0;o=JSON.parse(await f.text());if(o.app!=='noraebang'||!Array.isArray(o.songs))throw 0}catch(x){return alert('노래방에서 내보낸 파일이 아닙니다. "노래방 옮기기" 파일을 골라 주세요.')}
+ const T=(v,n)=>typeof v==='string'?v.slice(0,n):'',P=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:undefined,L=v=>Array.isArray(v)?v:[];
+ const S=L(o.songs).filter(s=>s&&/^[\w-]{11}$/.test(s.y)&&T(s.t,20)).map(s=>({t:T(s.t,20),a:T(s.a,16),y:s.y,art:T(s.art,20),img:P(s.img)})),A=L(o.artists).filter(a=>a&&T(a.n,20)&&P(a.img)).map(a=>({n:T(a.n,20),img:P(a.img),cut:!!a.cut,alt:P(a.alt)})),W=L(o.singers).filter(w=>w&&T(w.n,10)).map(w=>({n:T(w.n,10),img:P(w.img)}));
+ if(!S.length)return alert('파일에 노래가 없습니다.');
+ if(!confirm(`노래 ${S.length}곡, 가수 사진 ${A.length}장${W.length?`, 부르는 사람 ${W.length}명`:''}을 가져옵니다. 이 기기의 노래 목록은 파일의 목록으로 바뀝니다. 가져올까요?`))return;
+ const old=JSON.stringify(D);arts();D.songs=S;for(const a of A){const k=D.artists.findIndex(v=>v.n===a.n);k<0?D.artists.push(a):D.artists[k]=a}for(const w of W){const k=D.singers.findIndex(v=>v.n===w.n);k<0?D.singers.push(w):Object.assign(D.singers[k],w.img?w:{})}
+ if(!save()){D=JSON.parse(old);singer=null;lists();return}eReset();lists();alert('가져왔습니다.')};
 $('#reset').onclick=()=>{if(confirm('추가하거나 고친 노래가 모두 지워지고 처음 22곡으로 돌아갑니다. 되돌릴까요?')){D.songs=DEF.map(s=>({...s}));save();eReset();lists()}};
 /* ---------- 전체 점검 ---------- */
 let ck=0;const ckStop=()=>{ck++;$('#chkBox').innerHTML='';$('#chkBox').hidden=true;$('#chk').textContent='모든 노래 점검'};
