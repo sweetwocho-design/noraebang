@@ -1,0 +1,1 @@
+이 폴더의 face_detection*, selfie_segmentation* 파일은 Google MediaPipe(@mediapipe/face_detection 0.4, @mediapipe/selfie_segmentation 0.1)이며 Apache License 2.0을 따릅니다. https://www.apache.org/licenses/LICENSE-2.0

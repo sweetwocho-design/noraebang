@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>사진 배경 지우기</title></head><body>
+<!-- 노래방 화면이 숨겨서 여는 도우미. 사진은 이 기기 안에서만 처리하고 어디에도 보내지 않는다. ?face = 얼굴 찾기, ?seg = 배경 지우기 -->
+<script>
+const seg=location.search==='?seg',load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.head.append(e)});
+onmessage=async e=>{if(e.origin!==location.origin||e.source!==parent)return;const bmp=e.data;
+ const say=(m,t)=>parent.postMessage(m,location.origin,t||[]);
+ try{const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;c.getContext('2d').drawImage(bmp,0,0);
+  await load(seg?'selfie_segmentation.js':'face_detection.js');
+  const m=new (seg?SelfieSegmentation:FaceDetection)({locateFile:f=>f});m.setOptions(seg?{modelSelection:0}:{model:'short',minDetectionConfidence:.65});
+  if(seg){m.onResults(async r=>{const o=await createImageBitmap(r.segmentationMask);say({mask:o},[o])});await m.send({image:c});return}
+  let got=[];m.onResults(r=>got=r.detections.map(d=>d.boundingBox));
+  // 전체에서 못 찾으면 사진을 나눠서 작은 얼굴도 찾는다
+  const W=c.width,H=c.height,R=[[0,0,W,H]];for(const k of[.6,.4,.25]){const z=Math.min(W,H,Math.max(W,H)*k),nx=Math.ceil((W-z)/(z*.6))+1,ny=Math.ceil((H-z)/(z*.6))+1;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)R.push([nx>1?(W-z)*i/(nx-1):0,ny>1?(H-z)*j/(ny-1):0,z,z,k])}
+  let F=[],lv;const q=document.createElement('canvas');q.width=q.height=512;const g=q.getContext('2d');
+  for(const [x,y,w,h,k] of R){if(F.length&&k!==lv)break;lv=k;const s=512/Math.max(w,h);g.fillStyle='#888';g.fillRect(0,0,512,512);g.drawImage(c,x,y,w,h,0,0,w*s,h*s);got=[];await m.send({image:q});
+   for(const d of got)F.push({x:(x+d.xCenter*512/s)/W,y:(y+d.yCenter*512/s)/H,w:d.width*512/s/W,h:d.height*512/s/H})}
+  // 찾은 곳을 크게 다시 보아 정말 얼굴인지 확인한다
+  const ok=[];for(const f of F.sort((a,b)=>b.w-a.w).slice(0,8)){const z=f.h*H*3,x=f.x*W-z/2,y=f.y*H-z/2;g.fillStyle='#888';g.fillRect(0,0,512,512);g.drawImage(c,-x*512/z,-y*512/z,W*512/z,H*512/z);got=[];await m.send({image:q});
+   const d=got.find(d=>Math.abs(d.xCenter-.5)<.15&&Math.abs(d.yCenter-.5)<.15);if(d)ok.push({x:(x+d.xCenter*z)/W,y:(y+d.yCenter*z)/H,w:d.width*z/W,h:d.height*z/H})}
+  say({faces:ok})}catch(x){say({err:String(x)})}};
+parent.postMessage({ready:1},location.origin);
+</script></body></html>
