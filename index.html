@@ -938,6 +938,7 @@ dialog h2{font-weight:400;font-size:30px;margin-bottom:.5em}dialog h3{font-weigh
 .ph #cheer .btn{font-size:18px}.ph dialog{max-width:96vw;max-height:94vh;padding:14px}.ph .f input[type=range]{width:200px}
 @media (prefers-reduced-motion:reduce){.cur,.t{transition:none}}
 #gs.more{grid-auto-rows:43%!important}
+.a .fc{aspect-ratio:auto;width:100%;border-radius:0;background:none;container-type:size;display:grid;place-items:center}.a .fc>*{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border-radius:50%;background:var(--cream)}
 </style></head><body>
 <div id="turn"><svg viewBox="0 0 150 100"><rect x="5" y="18" width="130" height="68" rx="11" fill="#33060f"/><rect x="17" y="25" width="104" height="54" rx="3" fill="#fff4dc"/><path d="M58 64V40l26-6v24" stroke="#b3122d" stroke-width="6" fill="none"/><ellipse cx="52" cy="65" rx="8" ry="6" fill="#b3122d"/><ellipse cx="78" cy="59" rx="8" ry="6" fill="#b3122d"/></svg><p>휴대폰을 가로로 돌려 주세요</p><button class="btn" id="goB">노래방 시작</button></div>
 <section id="home" class="scr on"><header><h1>누구 노래 부를까요?</h1><button id="who"></button><button id="full" class="btn dark" style="font-size:calc(var(--u)*1.5)">전체 화면</button><button id="gear" class="btn dark">직원 설정</button></header><div id="pick"><div id="grid"></div><div id="panel"></div></div></section>
@@ -1020,7 +1021,7 @@ function home(){clr();stopSong();show('home');$('#who').innerHTML=av(singer)+`<s
  picker()}
 let sel='',rolling=false;
 function picker(anim){const L=arts(),x=L.find(v=>v.n===sel);if(!x)sel='';
- $('#grid').innerHTML=L.map(v=>`<button class="a${v===x?' on':''}" style="--c:${v.c}" data-n="${esc(v.n)}" aria-pressed="${v===x}">${facePic(v)}<b>${esc(v.n)}</b></button>`).join('')+`<button class="a" data-r="1" style="background:var(--deep);color:var(--cream)"><span class="fc" style="background:var(--gold)"><svg viewBox="0 0 100 100"><path d="M34 38q0-18 17-18t17 16q0 10-10 15-7 4-7 12" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/><circle cx="51" cy="80" r="6.5" fill="${K}"/></svg></span><b>뽑기</b></button>`;
+ $('#grid').innerHTML=L.map(v=>`<button class="a${v===x?' on':''}" style="--c:${v.c}" data-n="${esc(v.n)}" aria-pressed="${v===x}">${facePic(v)}<b>${esc(v.n)}</b></button>`).join('')+`<button class="a" data-r="1" style="background:var(--deep);color:var(--cream)"><span class="fc"><svg style="background:var(--gold)" viewBox="0 0 100 100"><path d="M34 38q0-18 17-18t17 16q0 10-10 15-7 4-7 12" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/><circle cx="51" cy="80" r="6.5" fill="${K}"/></svg></span><b>뽑기</b></button>`;
  const P=$('#panel');P.className=x?'':'no';P.style.setProperty('--c',x?x.c:'');
  P.innerHTML=x?`<div id="pt">${facePic(x)}<span>${esc(x.n)}</span></div><div id="gs" class="n${Math.min(x.g.length,3)}${x.g.length>4?" more":""}">${x.g.map(i=>{const s=D.songs[i];return `<button class="t" data-i="${i}"><span class="pic">${pic(s)}</span><b>${esc(s.t)}</b></button>`}).join('')}</div>`:`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M52 14 16 50l36 36M18 50h86" fill="none" stroke="${Y}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><span>얼굴을 눌러요</span>`;
  if(x&&anim){void P.offsetWidth;P.classList.add('in')}}
