@@ -1010,10 +1010,12 @@ dialog h2{font-weight:400;font-size:30px;margin-bottom:.5em}dialog h3{font-weigh
 #gs .p3{background:linear-gradient(100deg,#0f8a6a,#06372d)}#gs .p3 b{color:#ffd9e6;text-shadow:.07em .08em 0 #00231c}
 #gs .p4{background:linear-gradient(100deg,#1677d8,#0a2458)}#gs .p4 b{color:#fff;text-shadow:.07em .08em 0 #04122e}
 #gs .p5{background:linear-gradient(100deg,#c72b8f,#4a0b45)}#gs .p5 b{color:#fff3b0;text-shadow:.07em .08em 0 #25031f}
-#gs .p2 b,#gs .p3 b,#gs .p5 b{font-family:'Nanum Myeongjo',serif;font-weight:800}
+#gs .p2 b,#gs .p3 b,#gs .p5 b,.ph #gs .p2 b,.ph #gs .p3 b,.ph #gs .p5 b,.ph #gs.n1 .p2 b,.ph #gs.n1 .p3 b,.ph #gs.n1 .p5 b,.ph #gs.n2 .p2 b,.ph #gs.n2 .p3 b,.ph #gs.n2 .p5 b{font-family:'Nanum Myeongjo',serif;font-weight:800}
 #gs .t i{display:none}
 #gs .t.sel{outline:calc(var(--u)*.55) solid #ffd45a;outline-offset:calc(var(--u)*-.55);box-shadow:0 0 calc(var(--u)*1.6) #ffc13a}
-#gs .t.sel::after{content:"▶";position:static;transform:none;flex:none;align-self:center;width:72cqh;height:72cqh;margin-right:2.5cqw;border-radius:50%;background:#d5102f;border:max(2px,4cqh) solid #fff;color:#fff;display:grid;place-items:center;font:36cqh/1 sans-serif;padding:0 0 0 .1em;box-sizing:border-box;animation:none}
+#gs .t.sel::after{content:"▶";position:static;transform:none;flex:none;align-self:center;width:min(62cqh,17cqw);height:min(62cqh,17cqw);margin-right:2.5cqw;border-radius:50%;background:#d5102f;border:max(2px,min(4cqh,1.2cqw)) solid #fff;color:#fff;display:grid;place-items:center;font:min(30cqh,8cqw)/1 sans-serif;padding:0 0 0 .1em;box-sizing:border-box;animation:none}
+#gs .t.sel:not(.long) .pic{width:30%}#gs .t.sel.long .pic{width:21%}
+#gs .t.sel:not(.long) b{font-size:min(56cqh,calc(45cqw / var(--n)))!important}#gs .t.long.sel b{font-size:min(46cqh,calc(54cqw / var(--n)))!important}
 #gs .t.pick{outline:calc(var(--u)*.8) solid #fff}
 </style><link rel="preconnect" href="https://open.spotify.com"><link rel="preconnect" href="https://embed-cdn.spotifycdn.com">
 </head><body>
