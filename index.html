@@ -974,7 +974,9 @@ dialog h2{font-weight:400;font-size:30px;margin-bottom:.5em}dialog h3{font-weigh
 .ph #pv{gap:6px}.ph #pvT{font-size:19px}.ph #pvBox{font-size:14px}.ph #pvBtns{gap:8px}.ph #pvBtns button{font-size:18px;min-height:44px}.ph #pvNo{font-size:14px!important}
 #pvBtns button{white-space:nowrap}#pvNo{font-size:calc(var(--u)*2.2);padding-left:4px;padding-right:4px}.ph #pvNo{font-size:14px}
 #pv{container-type:inline-size}#pvBtns #pvNo{flex:2 1 0;min-width:0;font-size:5.4cqw!important}#pvBtns #pvGo{flex:3 1 0;min-width:0;font-size:7.6cqw!important}
-</style></head><body>
+.spS{position:fixed;z-index:5;visibility:hidden;left:0;top:0;width:320px;height:152px;overflow:hidden;border-radius:12px}.spS.on{visibility:visible}.spS iframe{width:100%;height:100%;border:0;display:block}
+</style><link rel="preconnect" href="https://open.spotify.com"><link rel="preconnect" href="https://embed-cdn.spotifycdn.com">
+</head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3c2"/><stop offset=".6" stop-color="#f4b983"/><stop offset="1" stop-color="#cf8250"/></linearGradient>
 <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#ffc23c"/><stop offset="1" stop-color="#a86a0c"/></linearGradient>
@@ -1079,18 +1081,28 @@ let sel='',rolling=false;
 const SPD={'박상철|빵빵':'5udamPUWe31iyHASqT5MAZ','박상철|무조건':'3hof21ImLz7igyLGgGfAZK','박상철|황진이':'5uxLrvDHcm9mWJLxF1MigJ','박상철|꽃바람':'4Ll0BJYRCwoT0oEPy7QNG4'};
 const spOf=x=>x.sp!==undefined?x.sp:SPD[x.a+'|'+x.t]||'';
 const spid=u=>{const m=String(u).match(/track[\/:]([A-Za-z0-9]{22})(?![A-Za-z0-9])/);return m?m[1]:''};
-let pvCtl=null,pvRun=0,spApi=null;
+let spApi=null;
 function spLoad(){return spApi||(spApi=new Promise((ok,no)=>{window.onSpotifyIframeApiReady=ok;const t=document.createElement('script');t.src='https://open.spotify.com/embed/iframe-api/v1';const bad=()=>{t.remove();spApi=null;no()};t.onerror=bad;document.head.append(t);setTimeout(bad,6000)}))}
-function stopPrev(){pvRun++;if(pvCtl){try{pvCtl.destroy()}catch(e){}pvCtl=null}const b=$('#pvBox');if(b)b.innerHTML=''}
-function preview(){const P=$('#panel');P.innerHTML=`<div id="pv"><div id="pvT">${esc(song.t)}</div><div id="pvBox"></div><div id="pvBtns"><button id="pvNo">← 다른 노래</button><button id="pvGo">▶ 부르기</button></div></div>`;hear();$('#pvGo').focus({preventScroll:true})}
-function hear(){stopPrev();const id=pvRun,box=$('#pvBox'),sp=spOf(song);box.textContent='노래를 가져오고 있어요';
- spLoad().then(api=>{if(id!==pvRun)return;box.innerHTML='<div></div>';
-  api.createController(box.firstChild,{uri:'spotify:track:'+sp,width:'100%',height:152},c=>{if(id!==pvRun){try{c.destroy()}catch(e){}return}pvCtl=c;c.addListener('ready',()=>{if(id===pvRun)try{c.play()}catch(e){}})})})
- .catch(()=>{if(id===pvRun)box.innerHTML=`<iframe title="미리듣기" src="https://open.spotify.com/embed/track/${sp}" height="152" allow="autoplay; encrypted-media"></iframe>`})}
+/* 재생기는 가수 얼굴을 누를 때 미리 받아 숨겨 두고, 노래를 누르면 제자리에 바로 보여 준다
+   (iframe은 옮기면 다시 읽으므로 옮기지 않고 위치만 맞춘다) */
+const pool=new Map(),host=document.createElement('div');host.id='spHost';document.body.append(host);
+let spCur=null;
+function make(sp){const r={el:document.createElement('div')};r.el.className='spS';r.el.innerHTML='<div></div>';host.append(r.el);pool.set(sp,r);
+ const ok=()=>pool.get(sp)===r;
+ spLoad().then(api=>{if(!ok())return;api.createController(r.el.firstChild,{uri:'spotify:track:'+sp,width:'100%',height:152},c=>{if(!ok()){try{c.destroy()}catch(e){}return}r.c=c;c.addListener('ready',()=>{r.ready=true;if(spCur===r)try{c.play()}catch(e){}})})})
+ .catch(()=>{if(ok())r.el.innerHTML=`<iframe title="미리듣기" src="https://open.spotify.com/embed/track/${sp}" height="152" allow="autoplay; encrypted-media"></iframe>`});return r}
+function drop(sp){const r=pool.get(sp);if(!r)return;pool.delete(sp);if(spCur===r)spCur=null;try{r.c&&r.c.destroy()}catch(e){}r.el.remove()}
+function warm(ids){if(D.prev===false||FILE)ids=[];for(const k of [...pool.keys()])if(!ids.includes(k))drop(k);for(const k of ids)if(!pool.has(k))make(k)}
+function place(){const b=$('#pvBox');if(!spCur||!b)return;const q=b.getBoundingClientRect(),h=Math.min(152,q.height);Object.assign(spCur.el.style,{left:q.left+'px',top:q.top+(q.height-h)/2+'px',width:q.width+'px',height:h+'px'})}
+addEventListener('resize',place);document.addEventListener('fullscreenchange',()=>setTimeout(place,200));
+function stopPrev(){if(spCur){try{spCur.c&&spCur.c.pause()}catch(e){}spCur.el.classList.remove('on');spCur=null}const b=$('#pvBox');if(b)b.innerHTML=''}
+function preview(){const P=$('#panel');P.innerHTML=`<div id="pv"><div id="pvT">${esc(song.t)}</div><div id="pvBox">노래를 가져오고 있어요</div><div id="pvBtns"><button id="pvNo">← 다른 노래</button><button id="pvGo">▶ 부르기</button></div></div>`;
+ const sp=spOf(song);spCur=pool.get(sp)||make(sp);place();spCur.el.classList.add('on');setTimeout(place,350);if(spCur.ready&&spCur.c)try{spCur.c.play()}catch(e){}$('#pvGo').focus({preventScroll:true})}
 function picker(anim){stopPrev();const L=arts(),x=L.find(v=>v.n===sel);if(!x)sel='';
  $('#grid').innerHTML=L.map(v=>`<button class="a${v===x?' on':''}" style="--c:${v.c}" data-n="${esc(v.n)}" aria-pressed="${v===x}">${facePic(v)}<b>${esc(v.n)}</b></button>`).join('')+`<button class="a" data-r="1" style="background:var(--deep);color:var(--cream)"><span class="fc"><svg style="background:var(--gold)" viewBox="0 0 100 100"><path d="M34 38q0-18 17-18t17 16q0 10-10 15-7 4-7 12" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/><circle cx="51" cy="80" r="6.5" fill="${K}"/></svg></span><b>뽑기</b></button>`;
  const P=$('#panel');P.className=x?'':'no';P.style.setProperty('--c',x?x.c:'');
  P.innerHTML=x?`<div id="pt">${facePic(x)}<span>${esc(x.n)}</span></div><div id="gs" class="n${Math.min(x.g.length,3)}${x.g.length>4?" more":""}">${x.g.map(i=>{const s=D.songs[i];return `<button class="t" data-i="${i}"><span class="pic">${pic(s)}</span><b>${esc(s.t)}</b></button>`}).join('')}</div>`:`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M52 14 16 50l36 36M18 50h86" fill="none" stroke="${Y}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><span>얼굴을 눌러요</span>`;
+ warm(x?x.g.map(i=>spOf(D.songs[i])).filter(Boolean).slice(0,6):[]);
  if(x&&anim){void P.offsetWidth;P.classList.add('in')}}
 $('#grid').onclick=e=>{const b=e.target.closest('.a');if(!b||rolling)return;ac();if(b.dataset.r)return roll();const top=$('#grid').scrollTop;sel=b.dataset.n;picker(true);$('#grid').scrollTop=top;$('.a.on')?.focus({preventScroll:true});tone(660,.18,.12)};
 $('#panel').onclick=e=>{const b=e.target.closest('.t');if(rolling)return;
@@ -1289,6 +1301,6 @@ async function wide(){try{if(!document.fullscreenElement)await document.document
 $('#goB').onclick=()=>{ac();document.documentElement.classList.add('go');wide();awake()};
 let lock=null;async function awake(){try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lock)awake()});
-home();if(!FILE)api().catch(()=>{});window.__k={get lev(){return lev},get glow(){return glow},set glow(v){glow=v},get scr(){return scr}};
+home();if(!FILE)api().catch(()=>{});if(!FILE&&D.prev!==false&&D.songs.some(spOf))spLoad().catch(()=>{});window.__k={get lev(){return lev},get glow(){return glow},set glow(v){glow=v},get scr(){return scr}};
 }
 </script></body></html>
