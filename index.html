@@ -976,6 +976,21 @@ dialog h2{font-weight:400;font-size:30px;margin-bottom:.5em}dialog h3{font-weigh
 #pv{container-type:inline-size}#pvBtns #pvNo{flex:2 1 0;min-width:0;font-size:5.4cqw!important}#pvBtns #pvGo{flex:3 1 0;min-width:0;font-size:7.6cqw!important}
 .spS{position:fixed;z-index:5;visibility:hidden;left:0;top:0;width:320px;height:152px;overflow:hidden;border-radius:12px}.spS.on{visibility:visible}.spS iframe{width:100%;height:100%;border:0;display:block}
 #pt.pl{min-height:84px;visibility:hidden}.t{position:relative}.t.sel{outline:6px solid var(--deep);outline-offset:-6px}.t.sel::after{content:"▶ 한 번 더!";position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);white-space:nowrap;background:#d3122e;color:#fff;border:3px solid #fff;border-radius:999px;padding:.25em .7em;font-size:clamp(15px,calc(var(--u)*2.6),48px)}
+/* 첫 화면: 가수 포스터 */
+#home,.lite #home{background:linear-gradient(160deg,#ff5a36,#d6145c 55%,#6a1b9a)}
+#home h1{color:#fff;text-shadow:0 .08em 0 #0006}
+#grid .a{padding:0;overflow:hidden;gap:0;background:var(--c);border:calc(var(--u)*.4) solid #fff;box-shadow:0 calc(var(--u)*.5) 0 #0004}
+#grid .a .fc{flex:1;width:100%;aspect-ratio:auto;border-radius:0;background:var(--c)}
+#grid .a .fc svg,#grid .a .fc img{object-fit:cover;object-position:50% 20%}
+#grid .a .fc>img{width:100%;height:100%;border-radius:0;background:none}
+#grid .a .fc.cut>img{object-fit:contain;object-position:50% 100%}
+#grid .a b{width:100%;flex:none;background:#fff;color:var(--ink);text-align:center;padding:.12em 2px .18em;font-size:calc(var(--u)*2.6)}
+#grid .a.on{border-color:var(--gold);box-shadow:0 0 0 calc(var(--u)*.55) var(--gold)}
+#grid .a.on b{background:var(--gold)}
+#grid .a.pick{box-shadow:0 0 0 calc(var(--u)*.6) var(--gold)}
+#grid .a[data-r]{background:var(--gold)}
+#panel.no{background:#0004}
+.ph #grid .a{border-width:3px}.ph #grid .a b{font-size:16px}
 </style><link rel="preconnect" href="https://open.spotify.com"><link rel="preconnect" href="https://embed-cdn.spotifycdn.com">
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
