@@ -1088,7 +1088,7 @@ function spLoad(){return spApi||(spApi=new Promise((ok,no)=>{window.onSpotifyIfr
    (iframe은 옮기면 다시 읽으므로 옮기지 않고 위치만 맞춘다) */
 const pool=new Map(),host=document.createElement('div');host.id='spHost';document.body.append(host);
 let spCur=null;
-function make(sp){const r={el:document.createElement('div')};r.el.className='spS';r.el.innerHTML='<div></div>';host.append(r.el);pool.set(sp,r);
+function make(sp){const r={el:document.createElement('div')};r.el.className='spS';r.el.innerHTML='<div></div>';host.append(r.el);r.sp=sp;pool.set(sp,r);
  const ok=()=>pool.get(sp)===r;
  spLoad().then(api=>{if(!ok())return;api.createController(r.el.firstChild,{uri:'spotify:track:'+sp,width:'100%',height:80},c=>{if(!ok()){try{c.destroy()}catch(e){}return}r.c=c;c.addListener('ready',()=>{r.ready=true;if(spCur===r)try{c.play()}catch(e){}})})})
  .catch(()=>{if(ok())r.el.innerHTML=`<iframe title="미리듣기" src="https://open.spotify.com/embed/track/${sp}" height="80" allow="autoplay; encrypted-media"></iframe>`});return r}
@@ -1097,7 +1097,8 @@ function warm(ids){if(D.prev===false||FILE)ids=[];for(const k of [...pool.keys()
 function place(){const b=$('#pt');if(!spCur||!b)return;const q=b.getBoundingClientRect();Object.assign(spCur.el.style,{left:q.left+'px',top:q.top+(q.height-80)/2+'px',width:q.width+'px',height:'80px'})}
 addEventListener('resize',place);document.addEventListener('fullscreenchange',()=>setTimeout(place,200));
 let selAt=0;
-function stopPrev(){if(spCur){try{spCur.c&&spCur.c.pause()}catch(e){}spCur.el.classList.remove('on');spCur=null}$('#pt')?.classList.remove('pl');$$('.t.sel').forEach(e=>e.classList.remove('sel'))}
+/* 한 번 들려준 재생기를 다시 틀면 스포티파이 안내창이 뜨므로, 버리고 새것을 뒤에서 받아 둔다 */
+function stopPrev(){if(spCur){const sp=spCur.sp;drop(sp);make(sp)}$('#pt')?.classList.remove('pl');$$('.t.sel').forEach(e=>e.classList.remove('sel'))}
 function preview(b){stopPrev();const sp=spOf(song);$('#pt').classList.add('pl');b.classList.add('sel');selAt=Date.now();spCur=pool.get(sp)||make(sp);place();spCur.el.classList.add('on');setTimeout(place,350);if(spCur.ready&&spCur.c)try{spCur.c.play()}catch(e){}}
 function picker(anim){stopPrev();const L=arts(),x=L.find(v=>v.n===sel);if(!x)sel='';
  $('#grid').innerHTML=L.map(v=>`<button class="a${v===x?' on':''}" style="--c:${v.c}" data-n="${esc(v.n)}" aria-pressed="${v===x}">${facePic(v)}<b>${esc(v.n)}</b></button>`).join('')+`<button class="a" data-r="1" style="background:var(--deep);color:var(--cream)"><span class="fc"><svg style="background:var(--gold)" viewBox="0 0 100 100"><path d="M34 38q0-18 17-18t17 16q0 10-10 15-7 4-7 12" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/><circle cx="51" cy="80" r="6.5" fill="${K}"/></svg></span><b>뽑기</b></button>`;
