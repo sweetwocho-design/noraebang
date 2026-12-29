@@ -1141,7 +1141,25 @@ function home(){clr();stopSong();hush();show('home');$('#who').innerHTML=av(sing
  picker()}
 let sel='',rolling=false;
 /* 노래를 누르면 스포티파이 공식 재생기로 원곡을 들려주고, "부르기"를 누르면 시작한다 */
-const SPD={'박상철|빵빵':'5udamPUWe31iyHASqT5MAZ','박상철|무조건':'3hof21ImLz7igyLGgGfAZK','박상철|황진이':'5uxLrvDHcm9mWJLxF1MigJ','박상철|꽃바람':'4Ll0BJYRCwoT0oEPy7QNG4'};
+const SPD={'박상철|빵빵':'5udamPUWe31iyHASqT5MAZ','박상철|무조건':'3hof21ImLz7igyLGgGfAZK','박상철|황진이':'5uxLrvDHcm9mWJLxF1MigJ','박상철|꽃바람':'4Ll0BJYRCwoT0oEPy7QNG4',
+ '주현미|또 만났네요':'28Hqu6m9S8GiwFyUZnS6Sw',
+ '강진|삼각관계':'2DI6ZDhIite6tPI33zp1y9',
+ '박구윤|뿐이고':'21zD6GT1Uxfk4pCbYJ5WCm',
+ '송대관|네박자':'0JDzaN1FEEKyiptNcjmC4n',
+ '송대관|분위기 좋고':'2LGsDQVw1wBHIvDIDqkFMB',
+ '송대관|유행가':'0ruPTZe2MuRofCvOnNZIip',
+ '진시몬|보약 같은 친구':'0sJyVbwyYYk8zAYgiQTzTw',
+ '진시몬|너나 나나':'4TQhlD5G7sVlKKySXbLxxe',
+ '진시몬|아슬아슬':'6mqiY4hVRDjbIurJto3rBA',
+ '오승근|내 나이가 어때서':'7ESq2ZGhHOdvtuA96W2e6E',
+ '진성|태클을 걸지 마':'5Del75GPPM3WfBnqKPoGrj',
+ '진성|보릿고개':'2vtMPWxIaEDOKcHmLPkP1b',
+ '남진|둥지':'3zyQhyaiVLPENe7gYT0nA8',
+ '박현빈|샤방샤방':'6yiG3jtTtmvNEU6Ayxfdcx',
+ '박현빈|앗! 뜨거':'6Z836e7YOOoMeeZtT4HdIM',
+ '이찬원|진또배기':'5vg0jpcaunOW2db4wxiF6n',
+ '강성|야인 (야인시대)':'6Zgextzqr3GUoRmVAgeIu4',
+ '이문세|붉은 노을':'2OeL78gyCvmzxgU2ENHGAm'};
 const spOf=x=>x.sp!==undefined?x.sp:SPD[x.a+'|'+x.t]||'';
 const spid=u=>{const m=String(u).match(/track[\/:]([A-Za-z0-9]{22})(?![A-Za-z0-9])/);return m?m[1]:''};
 let spApi=null;
