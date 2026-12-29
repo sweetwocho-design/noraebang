@@ -965,6 +965,13 @@ dialog h2{font-weight:400;font-size:30px;margin-bottom:.5em}dialog h3{font-weigh
 #ctl{top:calc(var(--u)*.4);height:calc(var(--u)*41.2)}#ctl .btn.sub{flex:none}
 .lite{--cw:max(104px,10vw)!important}.lite #ctl{top:calc((100vh - var(--vw)*9/16)/2 - var(--b));bottom:auto;height:calc(var(--vw)*9/16 + 2*var(--b));padding-top:0;padding-bottom:0;gap:8px}
 .lite #ctl .btn.snd{font-size:clamp(14px,1.6vw,30px);max-height:27vh;border-radius:16px}.lite #ctl .btn:not(.snd){min-height:max(34px,8vh);flex:none}
+/* 노래 먼저 들어 보기 */
+#pv{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1)}
+#pvT{font-size:calc(var(--u)*3.4);text-align:center;line-height:1.1;flex:none}
+#pvBox{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:calc(var(--u)*2.2)}#pvBox iframe{width:100%;height:152px;max-height:100%;border:0;border-radius:12px;display:block}
+#pvBtns{display:flex;gap:calc(var(--u)*1);flex:none}#pvBtns button{border-radius:999px;min-height:48px;font-size:calc(var(--u)*3);padding:.3em .6em}
+#pvGo{flex:2;background:var(--red);color:var(--cream);box-shadow:0 0 0 3px #fff}#pvNo{flex:1;background:#fff;color:var(--ink)}
+.ph #pv{gap:6px}.ph #pvT{font-size:19px}.ph #pvBox{font-size:14px}.ph #pvBtns{gap:8px}.ph #pvBtns button{font-size:18px;min-height:44px}.ph #pvNo{font-size:14px!important}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3c2"/><stop offset=".6" stop-color="#f4b983"/><stop offset="1" stop-color="#cf8250"/></linearGradient>
@@ -982,11 +989,13 @@ dialog h2{font-weight:400;font-size:30px;margin-bottom:.5em}dialog h3{font-weigh
 <dialog id="dAdd" style="max-width:min(720px,96vw)"><h2>노래 추가</h2><form id="addF" novalidate>
 <div class="f"><input id="nA" list="nAL" placeholder="가수 이름" aria-label="가수 이름" maxlength="16" style="flex:1;min-width:140px"><datalist id="nAL"></datalist><input id="nT" placeholder="노래 제목" aria-label="노래 제목" maxlength="20" style="flex:1;min-width:140px"></div>
 <div class="f" style="margin-top:10px"><input id="nU" placeholder="유튜브 주소 붙여넣기" aria-label="유튜브 주소" inputmode="url" style="flex:1;min-width:200px"></div>
+<div class="f" style="margin-top:10px"><input id="nS" placeholder="스포티파이 링크 (선택: 미리듣기용)" aria-label="스포티파이 링크" inputmode="url" style="flex:1;min-width:200px"></div>
 <p style="margin:8px 0;font-size:16px">유튜브에서 <b>금영노래방</b> 영상을 찾아 <b>공유 → 링크 복사</b> 후 붙여넣으세요.</p>
 <p id="nM" role="alert" style="color:var(--red);min-height:1.3em;margin:0 0 8px"></p>
 <div class="f" style="justify-content:flex-end"><button type="button" id="nX" style="background:#fff;border-radius:10px;padding:8px 18px;min-height:44px">닫기</button><button class="main" style="border-radius:10px;padding:8px 24px;min-height:44px">추가하기</button></div></form></dialog>
 <dialog id="dWho"><h2>누가 부를까요?</h2><div id="names"></div></dialog>
 <dialog id="dSet"><div class="f" style="justify-content:space-between"><h2 style="margin:0">직원 설정</h2><button class="main" id="setX">닫기</button></div>
+<h3>노래 고르기</h3><div class="f"><input type="checkbox" id="prevOn"><label for="prevOn">노래 먼저 들어 보기</label><small>노래를 누르면 원곡을 짧게 듣는 재생기가 나오고, "부르기"를 누르면 시작합니다. 스포티파이 링크가 있는 노래에만 나옵니다. 끄면 누르는 즉시 시작합니다.</small></div>
 <h3>소리 반응</h3><div class="f"><button id="micTest">마이크 켜기</button><div id="meter"><div></div></div><span id="micMsg"></span></div>
 <div class="f" style="margin-top:10px"><label for="sens">반응 민감도</label><input type="range" id="sens" min="1" max="10"><small>작은 목소리에도 반응하게 하려면 오른쪽으로 옮기세요.</small></div>
 <div class="f" style="margin-top:10px"><label for="vol">박수 소리 크기</label><input type="range" id="vol" min="0" max="10"></div>
@@ -996,7 +1005,7 @@ dialog h2{font-weight:400;font-size:30px;margin-bottom:.5em}dialog h3{font-weigh
 <div class="f" style="margin-top:10px"><input type="checkbox" id="useMic"><label for="useMic">노랫소리에 반응하기 (마이크)</label><small>노래 소리가 작아지거나 TV에서 끊기면 꺼 주세요. 화면을 누르면 그대로 반응합니다.</small></div>
 <h3>부르는 사람</h3><div id="sList"></div><div class="f" style="margin-top:8px"><input id="sName" placeholder="이름" maxlength="10"><button id="sAdd">추가</button></div>
 <h3>가수 얼굴</h3><small>사진을 고르면 얼굴 크기로 자르고 배경을 지워 줍니다. 처음 한 번은 조금 걸립니다. 사진은 이 기기에만 저장됩니다. 다른 기기에서도 쓰려면 아래 "다른 기기로 옮기기"를 쓰세요.</small><div id="aList" style="margin-top:8px"></div>
-<h3>노래 목록</h3><div class="f" id="edit"><input id="eT" placeholder="노래 제목" maxlength="20"><input id="eA" placeholder="가수" maxlength="16"><input id="eU" placeholder="유튜브 주소" style="flex:1;min-width:220px"><select id="eI" aria-label="그림"></select><button class="main" id="eOk">노래 추가</button><button id="eNo" hidden>취소</button></div><div class="f" style="margin-top:12px"><button id="chk">모든 노래 점검</button><small id="chkMsg">노래마다 잠깐씩 소리 없이 재생해 보고, 막힌 곡은 되는 영상으로 바꿔 둡니다.</small></div><div id="chkBox" hidden style="width:320px;height:180px;margin-top:8px"></div><div id="gList" style="margin-top:10px"></div>
+<h3>노래 목록</h3><div class="f" id="edit"><input id="eT" placeholder="노래 제목" maxlength="20"><input id="eA" placeholder="가수" maxlength="16"><input id="eU" placeholder="유튜브 주소" style="flex:1;min-width:220px"><input id="eS" placeholder="스포티파이 링크(선택)" style="flex:1;min-width:220px"><select id="eI" aria-label="그림"></select><button class="main" id="eOk">노래 추가</button><button id="eNo" hidden>취소</button></div><div class="f" style="margin-top:12px"><button id="chk">모든 노래 점검</button><small id="chkMsg">노래마다 잠깐씩 소리 없이 재생해 보고, 막힌 곡은 되는 영상으로 바꿔 둡니다.</small></div><div id="chkBox" hidden style="width:320px;height:180px;margin-top:8px"></div><div id="gList" style="margin-top:10px"></div>
 <h3>다른 기기로 옮기기</h3><small>가수 사진과 노래 목록을 파일 하나로 만들어 다른 휴대폰이나 컴퓨터로 옮깁니다.</small><div class="f" style="margin-top:8px"><button class="main" id="mvOut">파일로 내보내기</button><label class="up" style="background:#fff;border-radius:10px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;cursor:pointer">파일 가져오기<input type="file" id="mvIn" hidden></label></div><div class="f" style="margin-top:8px"><input type="checkbox" id="mvWho"><label for="mvWho">부르는 사람의 이름과 사진도 함께 내보내기</label></div>
 <h3>처음 상태로</h3><div class="f"><button id="reset">노래 목록을 처음 22곡으로 되돌리기</button></div></dialog>
 <script>
@@ -1064,13 +1073,27 @@ const sn=()=>singer?singer.n+'님':'오늘의 가수';
 function home(){clr();stopSong();hush();show('home');$('#who').innerHTML=av(singer)+`<span>${esc(sn())}</span>`;
  picker()}
 let sel='',rolling=false;
-function picker(anim){const L=arts(),x=L.find(v=>v.n===sel);if(!x)sel='';
+/* 노래를 누르면 스포티파이 공식 재생기로 원곡을 들려주고, "부르기"를 누르면 시작한다 */
+const SPD={'박상철|빵빵':'5udamPUWe31iyHASqT5MAZ','박상철|무조건':'3hof21ImLz7igyLGgGfAZK','박상철|황진이':'5uxLrvDHcm9mWJLxF1MigJ','박상철|꽃바람':'4Ll0BJYRCwoT0oEPy7QNG4'};
+const spOf=x=>x.sp!==undefined?x.sp:SPD[x.a+'|'+x.t]||'';
+const spid=u=>{const m=String(u).match(/track[\/:]([A-Za-z0-9]{22})(?![A-Za-z0-9])/);return m?m[1]:''};
+let pvCtl=null,pvRun=0,spApi=null;
+function spLoad(){return spApi||(spApi=new Promise((ok,no)=>{window.onSpotifyIframeApiReady=ok;const t=document.createElement('script');t.src='https://open.spotify.com/embed/iframe-api/v1';const bad=()=>{t.remove();spApi=null;no()};t.onerror=bad;document.head.append(t);setTimeout(bad,6000)}))}
+function stopPrev(){pvRun++;if(pvCtl){try{pvCtl.destroy()}catch(e){}pvCtl=null}const b=$('#pvBox');if(b)b.innerHTML=''}
+function preview(){const P=$('#panel');P.innerHTML=`<div id="pv"><div id="pvT">${esc(song.t)}</div><div id="pvBox"></div><div id="pvBtns"><button id="pvNo">← 다른 노래</button><button id="pvGo">▶ 부르기</button></div></div>`;hear();$('#pvGo').focus({preventScroll:true})}
+function hear(){stopPrev();const id=pvRun,box=$('#pvBox'),sp=spOf(song);box.textContent='노래를 가져오고 있어요';
+ spLoad().then(api=>{if(id!==pvRun)return;box.innerHTML='<div></div>';
+  api.createController(box.firstChild,{uri:'spotify:track:'+sp,width:'100%',height:152},c=>{if(id!==pvRun){try{c.destroy()}catch(e){}return}pvCtl=c;c.addListener('ready',()=>{if(id===pvRun)try{c.play()}catch(e){}})})})
+ .catch(()=>{if(id===pvRun)box.innerHTML=`<iframe title="미리듣기" src="https://open.spotify.com/embed/track/${sp}" height="152" allow="autoplay; encrypted-media"></iframe>`})}
+function picker(anim){stopPrev();const L=arts(),x=L.find(v=>v.n===sel);if(!x)sel='';
  $('#grid').innerHTML=L.map(v=>`<button class="a${v===x?' on':''}" style="--c:${v.c}" data-n="${esc(v.n)}" aria-pressed="${v===x}">${facePic(v)}<b>${esc(v.n)}</b></button>`).join('')+`<button class="a" data-r="1" style="background:var(--deep);color:var(--cream)"><span class="fc"><svg style="background:var(--gold)" viewBox="0 0 100 100"><path d="M34 38q0-18 17-18t17 16q0 10-10 15-7 4-7 12" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/><circle cx="51" cy="80" r="6.5" fill="${K}"/></svg></span><b>뽑기</b></button>`;
  const P=$('#panel');P.className=x?'':'no';P.style.setProperty('--c',x?x.c:'');
  P.innerHTML=x?`<div id="pt">${facePic(x)}<span>${esc(x.n)}</span></div><div id="gs" class="n${Math.min(x.g.length,3)}${x.g.length>4?" more":""}">${x.g.map(i=>{const s=D.songs[i];return `<button class="t" data-i="${i}"><span class="pic">${pic(s)}</span><b>${esc(s.t)}</b></button>`}).join('')}</div>`:`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M52 14 16 50l36 36M18 50h86" fill="none" stroke="${Y}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><span>얼굴을 눌러요</span>`;
  if(x&&anim){void P.offsetWidth;P.classList.add('in')}}
 $('#grid').onclick=e=>{const b=e.target.closest('.a');if(!b||rolling)return;ac();if(b.dataset.r)return roll();const top=$('#grid').scrollTop;sel=b.dataset.n;picker(true);$('#grid').scrollTop=top;$('.a.on')?.focus({preventScroll:true});tone(660,.18,.12)};
-$('#panel').onclick=e=>{const b=e.target.closest('.t');if(!b||rolling)return;ac();song=D.songs[+b.dataset.i];start()};
+$('#panel').onclick=e=>{const b=e.target.closest('.t');if(rolling)return;
+ if(e.target.closest('#pvGo'))return start();if(e.target.closest('#pvNo'))return picker();
+ if(!b)return;ac();song=D.songs[+b.dataset.i];if(D.prev===false||FILE||!spOf(song))start();else preview()};
 /* 뽑기: 가수 얼굴이 돌다가 멈추고, 옆에 나온 노래 한 곡이 뽑힌다 */
 function roll(){if(!D.songs.length)return;rolling=true;sel='';picker();const w=Math.floor(Math.random()*D.songs.length),A=arts(),F=$$('.a[data-n]'),z=A.findIndex(v=>v.g.includes(w));let n=14+Math.floor(Math.random()*6),last=-1;
  const go=()=>{F.forEach(x=>x.classList.remove('pick'));let i=z;if(n>0&&F.length>1)do i=Math.floor(Math.random()*F.length);while(i===last||(n===1&&i===z&&F.length>2));last=i;F[i].classList.add('pick');F[i].scrollIntoView({block:'nearest'});tone(520+i*18,.09,.12);
@@ -1093,7 +1116,7 @@ function level(dt){manual=Math.max(0,manual-dt*1.4);let v=0;if(mic){an.getFloatT
   v=Math.max(0,Math.min(1,(db-floor-(9-D.sens*.8))/(26-D.sens*1.6)))}
  v=Math.max(v,manual);lev+=(v-lev)*(1-Math.exp(-dt*(v>lev?14:4)));return lev}
 /* ---------- 입장 ---------- */
-function start(){clr();show('intro');const I=$('#intro');I.classList.remove('open');$('#intro .pic').innerHTML=pic(song);$('#intro h2').textContent=sn();$('#intro p').textContent=song.t;$('#cnt').textContent='';
+function start(){stopPrev();clr();show('intro');const I=$('#intro');I.classList.remove('open');$('#intro .pic').innerHTML=pic(song);$('#intro h2').textContent=sn();$('#intro p').textContent=song.t;$('#cnt').textContent='';
  if(D.fx)micOn();awake();ac();later(()=>{I.classList.add('open');[523,659,784,1047].forEach((f,i)=>tone(f,.5,.16,i*.13))},150);
  [3,2,1].forEach((n,i)=>later(()=>{$('#cnt').textContent=n;tone(n===1?880:660,.25,.16)},1500+i*700));later(stage,3600)}
 /* ---------- 무대 ---------- */
@@ -1187,23 +1210,24 @@ const vid=u=>{const m=String(u).trim().match(/(?:v=|youtu\.be\/|embed\/|shorts\/
 const up=(t,i)=>`<label class="up">사진<input type="file" accept="image/*" hidden data-up="${t}" data-i="${i}"></label>`;
 function lists(){$('#aList').innerHTML=arts().map(x=>`<div class="line" style="--c:${x.c}"><span style="width:56px;height:56px;flex:none;display:block">${facePic(x)}</span><span class="g">${esc(x.n)}<br><small>${x.g.length}곡</small></span>${up('artists',x.k)}${x.img?`<button data-a="abg" data-i="${x.k}">${x.cut?'배경 되돌리기':'배경 지우기'}</button><button data-a="aimg" data-i="${x.k}">사진 빼기</button>`:''}</div>`).join('');$('#sList').innerHTML=D.singers.map((s,i)=>`<div class="line">${av(s)}<span class="g">${esc(s.n)}</span>${up('singers',i)}${s.img?`<button data-a="simg" data-i="${i}">사진 빼기</button>`:''}<button data-a="sdel" data-i="${i}">삭제</button></div>`).join('')||'<small>이름을 추가하면 입장 화면과 축하 화면에 이름이 나옵니다. 이 컴퓨터에만 저장됩니다.</small>';
  $('#gList').innerHTML=D.songs.map((s,i)=>`<div class="line"><span class="pic">${pic(s)}</span><span class="g">${esc(s.t)}<br><small>${esc(s.a)}</small></span>${up('songs',i)}${s.img?`<button data-a="gimg" data-i="${i}">그림으로</button>`:''}<button data-a="up" data-i="${i}" aria-label="위로">▲</button><button data-a="dn" data-i="${i}" aria-label="아래로">▼</button><button data-a="ed" data-i="${i}">고치기</button><button data-a="gdel" data-i="${i}">삭제</button></div>`).join('')}
-$('#gear').onclick=()=>{setOn=true;$('#sens').value=D.sens;$('#vol').value=D.vol;$('#fx').checked=!!D.fx;$('#lampOn').checked=D.lamps!==false;$('#calm').checked=D.calm;$('#useMic').checked=!D.noMic;$('#micMsg').textContent=mic?'소리를 내면 막대가 움직입니다.':'';eReset();lists();$('#dSet').showModal();kick()};
+$('#gear').onclick=()=>{picker();setOn=true;$('#sens').value=D.sens;$('#vol').value=D.vol;$('#fx').checked=!!D.fx;$('#prevOn').checked=D.prev!==false;$('#lampOn').checked=D.lamps!==false;$('#calm').checked=D.calm;$('#useMic').checked=!D.noMic;$('#micMsg').textContent=mic?'소리를 내면 막대가 움직입니다.':'';eReset();lists();$('#dSet').showModal();kick()};
 if(FILE)$('#full').hidden=true;$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
 $('#setX').onclick=()=>$('#dSet').close();$('#dSet').onclose=()=>{if(!$('#chkBox').hidden)ckStop();setOn=false;if(!D.fx)micOff();home()};
 $('#micTest').onclick=async()=>{ac();$('#micMsg').textContent=await micOn(1)?'소리를 내면 막대가 움직입니다.':'마이크를 쓸 수 없습니다. 연결과 브라우저의 마이크 허용을 확인해 주세요.'};
-$('#sens').oninput=e=>{D.sens=+e.target.value;save()};$('#vol').oninput=e=>{D.vol=+e.target.value;save()};$('#vol').onchange=()=>play('clap');$('#lampOn').onchange=e=>{D.lamps=e.target.checked;save();lite()};$('#fx').onchange=e=>{D.fx=e.target.checked;save();lite()};$('#calm').onchange=e=>{D.calm=e.target.checked;save()};$('#useMic').onchange=e=>{D.noMic=!e.target.checked;if(D.noMic&&mic){mic.getTracks().forEach(t=>t.stop());mic=null}save()};
+$('#sens').oninput=e=>{D.sens=+e.target.value;save()};$('#vol').oninput=e=>{D.vol=+e.target.value;save()};$('#vol').onchange=()=>play('clap');$('#prevOn').onchange=e=>{D.prev=e.target.checked;save()};$('#lampOn').onchange=e=>{D.lamps=e.target.checked;save();lite()};$('#fx').onchange=e=>{D.fx=e.target.checked;save();lite()};$('#calm').onchange=e=>{D.calm=e.target.checked;save()};$('#useMic').onchange=e=>{D.noMic=!e.target.checked;if(D.noMic&&mic){mic.getTracks().forEach(t=>t.stop());mic=null}save()};
 $('#sAdd').onclick=()=>{const n=$('#sName').value.trim();if(!n)return;D.singers.push({n});$('#sName').value='';save();lists()};$('#sName').onkeydown=e=>{if(e.key==='Enter')$('#sAdd').click()};
-function eReset(){ed=-1;$('#eT').value=$('#eA').value=$('#eU').value='';$('#eI').value='mic';$('#eOk').textContent='노래 추가';$('#eNo').hidden=true}
+function eReset(){ed=-1;$('#eT').value=$('#eA').value=$('#eU').value=$('#eS').value='';$('#eI').value='mic';$('#eOk').textContent='노래 추가';$('#eNo').hidden=true}
 $('#eNo').onclick=eReset;
 /* 첫 화면에서 노래 추가 */
-$('#addSong').onclick=()=>{if(rolling)return;$('#nAL').innerHTML=arts().map(v=>`<option value="${esc(v.n)}">`).join('');$('#nA').value=sel;$('#nT').value=$('#nU').value='';$('#nM').textContent='';$('#dAdd').showModal()};
+$('#addSong').onclick=()=>{if(rolling)return;picker();$('#nAL').innerHTML=arts().map(v=>`<option value="${esc(v.n)}">`).join('');$('#nA').value=sel;$('#nT').value=$('#nU').value=$('#nS').value='';$('#nM').textContent='';$('#dAdd').showModal()};
 $('#nX').onclick=()=>$('#dAdd').close();
-$('#addF').onsubmit=e=>{e.preventDefault();const a=$('#nA').value.trim(),t=$('#nT').value.trim(),y=vid($('#nU').value),m=x=>$('#nM').textContent=x;
+$('#addF').onsubmit=e=>{e.preventDefault();const a=$('#nA').value.trim(),t=$('#nT').value.trim(),y=vid($('#nU').value),sp=spid($('#nS').value),m=x=>$('#nM').textContent=x;
+ if($('#nS').value.trim()&&!sp)return m('스포티파이 링크를 확인해 주세요. 노래의 링크를 복사해 붙여 넣어 주세요.');
  if(!a)return m('가수 이름을 적어 주세요.');if(!t)return m('노래 제목을 적어 주세요.');if(!y)return m('유튜브 주소를 확인해 주세요. 영상의 링크를 그대로 붙여 넣으면 됩니다.');
- D.songs.push({t,a,y,art:'mic'});if(!save()){D.songs.pop();return}sel=a;$('#dAdd').close();picker(true);$('.a.on')?.scrollIntoView({block:'nearest'})};
+ D.songs.push({t,a,y,art:'mic',...(sp&&{sp})});if(!save()){D.songs.pop();return}sel=a;$('#dAdd').close();picker(true);$('.a.on')?.scrollIntoView({block:'nearest'})};
 $('#eOk').onclick=()=>{const t=$('#eT').value.trim(),y=vid($('#eU').value);if(!t)return alert('노래 제목을 적어 주세요.');if(!y)return alert('유튜브 주소를 확인해 주세요. 영상 페이지의 주소를 그대로 붙여 넣으면 됩니다.');
- const o={...(ed>=0?D.songs[ed]:{}),t,a:$('#eA').value.trim(),y,art:$('#eI').value};if(ed>=0)D.songs[ed]=o;else D.songs.push(o);save();eReset();lists()};
-$('#dSet').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.i,S=D.songs;switch(b.dataset.a){case'sdel':if(!confirm(D.singers[i].n+' 이름을 삭제할까요?'))return;if(singer===D.singers[i])singer=null;D.singers.splice(i,1);break;case'aimg':D.artists[i]={n:D.artists[i].n};break;case'abg':{const o=D.artists[i];if(o.alt){[o.img,o.alt]=[o.alt,o.img];o.cut=!o.cut;break}const im=new Image();im.onload=()=>facePhoto(im,i,b);im.src=o.img;return}case'simg':delete D.singers[i].img;break;case'gimg':delete S[i].img;break;case'gdel':if(!confirm(S[i].t+' 노래를 목록에서 뺄까요?'))return;S.splice(i,1);eReset();break;case'up':if(i)[S[i-1],S[i]]=[S[i],S[i-1]];eReset();break;case'dn':if(i<S.length-1)[S[i+1],S[i]]=[S[i],S[i+1]];eReset();break;case'ed':ed=i;$('#eT').value=S[i].t;$('#eA').value=S[i].a;$('#eU').value='https://youtu.be/'+S[i].y;$('#eI').value=ART[S[i].art]?S[i].art:'mic';$('#eOk').textContent='고친 내용 저장';$('#eNo').hidden=false;$('#edit').scrollIntoView({block:'center'});return}save();lists()});
+ const o={...(ed>=0?D.songs[ed]:{}),t,a:$('#eA').value.trim(),y,art:$('#eI').value};const sv=$('#eS').value.trim(),sp=spid(sv);if(sv&&!sp)return alert('스포티파이 링크를 확인해 주세요.');if(sp)o.sp=sp;else if(ed>=0&&spOf(D.songs[ed]))o.sp='';if(ed>=0)D.songs[ed]=o;else D.songs.push(o);save();eReset();lists()};
+$('#dSet').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.i,S=D.songs;switch(b.dataset.a){case'sdel':if(!confirm(D.singers[i].n+' 이름을 삭제할까요?'))return;if(singer===D.singers[i])singer=null;D.singers.splice(i,1);break;case'aimg':D.artists[i]={n:D.artists[i].n};break;case'abg':{const o=D.artists[i];if(o.alt){[o.img,o.alt]=[o.alt,o.img];o.cut=!o.cut;break}const im=new Image();im.onload=()=>facePhoto(im,i,b);im.src=o.img;return}case'simg':delete D.singers[i].img;break;case'gimg':delete S[i].img;break;case'gdel':if(!confirm(S[i].t+' 노래를 목록에서 뺄까요?'))return;S.splice(i,1);eReset();break;case'up':if(i)[S[i-1],S[i]]=[S[i],S[i-1]];eReset();break;case'dn':if(i<S.length-1)[S[i+1],S[i]]=[S[i],S[i+1]];eReset();break;case'ed':ed=i;$('#eT').value=S[i].t;$('#eA').value=S[i].a;$('#eU').value='https://youtu.be/'+S[i].y;$('#eS').value=spOf(S[i])?'https://open.spotify.com/track/'+spOf(S[i]):'';$('#eI').value=ART[S[i].art]?S[i].art:'mic';$('#eOk').textContent='고친 내용 저장';$('#eNo').hidden=false;$('#edit').scrollIntoView({block:'center'});return}save();lists()});
 /* ---------- 가수 사진: 얼굴을 찾아 자르고 배경을 지운다 (모두 이 기기 안에서) ---------- */
 const cvs=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function helper(q,src){return new Promise((ok,no)=>{const f=document.createElement('iframe');f.src='bg/cut.html?'+q;f.style.cssText='position:fixed;left:-999px;width:10px;height:10px;border:0';
