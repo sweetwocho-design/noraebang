@@ -1093,7 +1093,8 @@ function make(sp){const r={el:document.createElement('div')};r.el.className='spS
  spLoad().then(api=>{if(!ok())return;api.createController(r.el.firstChild,{uri:'spotify:track:'+sp,width:'100%',height:80},c=>{if(!ok()){try{c.destroy()}catch(e){}return}r.c=c;c.addListener('ready',()=>{r.ready=true;if(spCur===r)try{c.play()}catch(e){}})})})
  .catch(()=>{if(ok())r.el.innerHTML=`<iframe title="미리듣기" src="https://open.spotify.com/embed/track/${sp}" height="80" allow="autoplay; encrypted-media"></iframe>`});return r}
 function drop(sp){const r=pool.get(sp);if(!r)return;pool.delete(sp);if(spCur===r)spCur=null;try{r.c&&r.c.destroy()}catch(e){}r.el.remove()}
-function warm(ids){if(D.prev===false||FILE)ids=[];for(const k of [...pool.keys()])if(!ids.includes(k))drop(k);for(const k of ids)if(!pool.has(k))make(k)}
+/* 다른 가수를 눌러도 받아 둔 재생기는 남겨 둔다(최근 8개까지) */
+function warm(ids){if(D.prev===false||FILE){for(const k of [...pool.keys()])drop(k);return}for(const k of ids)if(!pool.has(k))make(k);for(const k of [...pool.keys()]){if(pool.size<=8)break;if(!ids.includes(k))drop(k)}}
 function place(){const b=$('#pt');if(!spCur||!b)return;const q=b.getBoundingClientRect();Object.assign(spCur.el.style,{left:q.left+'px',top:q.top+(q.height-80)/2+'px',width:q.width+'px',height:'80px'})}
 addEventListener('resize',place);document.addEventListener('fullscreenchange',()=>setTimeout(place,200));
 let selAt=0;
